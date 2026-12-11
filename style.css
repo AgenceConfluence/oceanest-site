@@ -1,0 +1,13 @@
+body{margin:0;background:#0E2A47}
+a{color:#2A8C9E}a:hover{color:#0E2A47}
+@keyframes ocSwell{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ocFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.oc-wave{animation:ocSwell 14s linear infinite}
+.oc-wave2{animation:ocSwell 22s linear infinite reverse}
+.oc-float{animation:ocFloat 5s ease-in-out infinite}
+.oc-tilt{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.oc-tilt:hover{transform:perspective(900px) rotateX(6deg) rotateY(-8deg) translateY(-6px);box-shadow:0 30px 60px rgba(14,42,71,.25)}
+.oc-btn{transition:transform .2s,background .2s}.oc-btn:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.oc-wave,.oc-wave2,.oc-float{animation:none}}
+html{scroll-behavior:smooth}
+@media (max-width:700px){h1{font-size:40px!important}h2{font-size:32px!important}}
