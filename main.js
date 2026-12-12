@@ -11,6 +11,8 @@ function stickyProgress(section) {
   return clamp(-r.top / Math.max(1, r.height - window.innerHeight));
 }
 
+const fly = $('#vol'), flyBg = $('#fly-bg'), flyBgCtx = flyBg.getContext('2d'), phone = $('#phone'), flyBar = $('#fly-bar');
+
 /* ---------- Écran de chargement ---------- */
 const loader = $('#loader'), loaderBar = $('#loader-bar');
 let loaded = 0;
@@ -21,8 +23,35 @@ function step() {
   if (loaded >= toLoad) setTimeout(() => loader.classList.add('done'), 250);
 }
 document.fonts.ready.then(step);
-const flyVid = $('#fly-vid');
-flyVid.readyState >= 2 ? step() : flyVid.addEventListener('loadeddata', step, { once: true });
+/* Vol FPV : séquence d'images (fiable sur iPhone et Android, contrairement au « seek » vidéo) */
+const FRAMES = 144;
+const frames = new Array(FRAMES);
+const flyVid = $('#fly-vid'), flyCtx = flyVid.getContext('2d');
+function loadFrame(i) {
+  return new Promise((res) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { frames[i] = img; res(); };
+    img.onerror = res;
+    img.src = `assets/frames/f${String(i + 1).padStart(3, '0')}.webp`;
+  });
+}
+// la première image d'abord, puis une sur 8, puis le reste : le vol est utilisable tout de suite
+loadFrame(0).then(() => { drawFrame(0); step(); });
+(async () => {
+  const order = [];
+  for (let s = 8; s >= 1; s = s >> 1) for (let i = 0; i < FRAMES; i += s) if (!order.includes(i)) order.push(i);
+  for (let k = 0; k < order.length; k += 6) await Promise.all(order.slice(k, k + 6).map(loadFrame));
+})();
+let shown = -1;
+function drawFrame(i) {
+  let j = i;
+  while (j > 0 && !frames[j]) j--; // image la plus proche déjà chargée
+  if (!frames[j] || j === shown) return;
+  shown = j;
+  flyCtx.drawImage(frames[j], 0, 0, flyVid.width, flyVid.height);
+  flyBgCtx.drawImage(frames[j], 0, 0, flyBg.width, flyBg.height);
+}
 setTimeout(() => loader.classList.add('done'), 4000); // jamais bloquant
 
 /* ---------- Titre lettre par lettre ---------- */
@@ -103,7 +132,7 @@ $$('.demo video').forEach((v) => vio.observe(v));
 
 /* ---------- Boucle principale liée au défilement ---------- */
 const heroCopy = $('#hero-copy'), heroOutro = $('#hero-outro'), hint = $('#scroll-hint');
-const fly = $('#vol'), flyBg = $('#fly-bg'), phone = $('#phone'), flyBar = $('#fly-bar');
+
 const steps = $$('#fly-steps li');
 const coastImg = $('#coast-img'), coast = $('.coast');
 let flyP = 0, lastStep = 0;
@@ -125,13 +154,7 @@ function update() {
   // Acte 2 : la vidéo avance avec le défilement
   const target = stickyProgress(fly);
   flyP += (target - flyP) * 0.12;
-  if (flyVid.duration) {
-    const ct = flyP * (flyVid.duration - 0.1);
-    if (Math.abs(flyVid.currentTime - ct) > 0.03) {
-      flyVid.currentTime = ct;
-      if (flyBg.readyState >= 1) flyBg.currentTime = ct;
-    }
-  }
+  drawFrame(Math.round(flyP * (FRAMES - 1)));
   const q = clamp(flyP * 2.5);
   phone.style.transform = `rotateY(${-26 + 26 * q + Math.sin(flyP * 6) * 3}deg) rotateX(${10 - 10 * q}deg) translateZ(${q * 40}px)`;
   phone.style.setProperty('--shine', (100 - flyP * 160) + '%');
@@ -149,7 +172,7 @@ function update() {
   requestAnimationFrame(update);
 }
 if (!reduce) requestAnimationFrame(update);
-else { flyVid.controls = true; nav.classList.add('scrolled'); $$('.reveal').forEach((el) => el.classList.add('in')); }
+else { nav.classList.add('scrolled'); $$('.reveal').forEach((el) => el.classList.add('in')); }
 
 /* ---------- Formulaire (Formspree) ---------- */
 const form = $('#demo-form');

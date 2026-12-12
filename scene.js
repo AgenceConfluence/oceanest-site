@@ -2,9 +2,11 @@
 // Le défilement fait plonger la caméra vers la maison, la souris l'incline légèrement.
 import * as THREE from './assets/vendor/three.module.min.js';
 
+const MOBILE = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MOBILE ? 1.25 : 1.6));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -50,7 +52,7 @@ export function createScene(canvas) {
     uFogDensity: { value: 0.0042 }
   };
   const ocean = new THREE.Mesh(
-    new THREE.PlaneGeometry(1200, 1200, 320, 320),
+    new THREE.PlaneGeometry(1200, 1200, MOBILE ? 160 : 320, MOBILE ? 160 : 320),
     new THREE.ShaderMaterial({
       uniforms: oceanUniforms,
       vertexShader: `
@@ -142,7 +144,7 @@ export function createScene(canvas) {
   scene.add(new THREE.HemisphereLight('#6d8fb3', '#04182f', 0.9));
 
   // ---------- Embruns / poussière lumineuse ----------
-  const COUNT = 1400;
+  const COUNT = MOBILE ? 500 : 1400;
   const pPos = new Float32Array(COUNT * 3);
   for (let i = 0; i < COUNT; i++) {
     pPos[i * 3] = (Math.random() - 0.5) * 220;
@@ -173,12 +175,14 @@ export function createScene(canvas) {
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    lastW = w;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < 700 ? 68 : 55;
     camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', resize);
+  let lastW = 0;
+  window.addEventListener('resize', () => { if (!MOBILE || canvas.clientWidth !== lastW) resize(); });
   window.addEventListener('pointermove', (e) => {
     mx = (e.clientX / window.innerWidth) * 2 - 1;
     my = (e.clientY / window.innerHeight) * 2 - 1;

@@ -65,7 +65,7 @@
 <!-- ACTE 2 : la vidéo FPV pilotée par le défilement -->
 <section class="fly" id="vol">
   <div class="fly-sticky">
-    <video class="fly-bg" id="fly-bg" src="assets/hero_scrub.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+    <canvas class="fly-bg" id="fly-bg" width="270" height="480" aria-hidden="true"></canvas>
     <div class="fly-inner">
       <div class="fly-steps">
         <p class="kicker">La visite façon drone</p>
@@ -77,7 +77,7 @@
       </div>
       <div class="phone-stage">
         <div class="phone" id="phone">
-          <video id="fly-vid" src="assets/hero_scrub.mp4" muted playsinline preload="auto" aria-label="Visite virtuelle façon drone d'une propriété au bord de l'Erdre"></video>
+          <canvas id="fly-vid" width="540" height="960" role="img" aria-label="Visite virtuelle façon drone d'une propriété au bord de l'Erdre"></canvas>
           <span class="badge">Vidéo générée par IA · maquette</span>
           <div class="phone-shine" aria-hidden="true"></div>
         </div>

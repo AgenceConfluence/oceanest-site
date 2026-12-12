@@ -48,7 +48,7 @@ img,video{display:block;max-width:100%}
 
 /* ---------- Acte 1 : héros 3D ---------- */
 .hero{position:relative;height:280vh;background:var(--ink)}
-.hero-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+.hero-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,transparent 40%,rgba(1,26,51,.7)),linear-gradient(90deg,rgba(1,26,51,.75),rgba(1,26,51,.2) 50%,transparent 70%)}
 .hero-copy{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(60px,14vh,140px);max-width:640px;color:var(--cream);display:flex;flex-direction:column;gap:22px;z-index:3}
@@ -70,8 +70,8 @@ img,video{display:block;max-width:100%}
 
 /* ---------- Acte 2 : vol FPV ---------- */
 .fly{position:relative;height:320vh;background:var(--navy)}
-.fly-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
-.fly-bg{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(34px) brightness(.4) saturate(1.3)}
+.fly-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.fly-bg{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(30px) brightness(.4) saturate(1.3)}
 .fly-inner{position:relative;z-index:2;width:100%;max-width:1240px;margin:0 auto;padding:80px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:48px;flex-wrap:wrap}
 .fly-steps{flex:1 1 360px;max-width:500px;color:var(--cream);display:flex;flex-direction:column;gap:26px}
 .fly-steps ol{list-style:none;margin:0;padding:0;display:grid}
@@ -81,8 +81,8 @@ img,video{display:block;max-width:100%}
 .fly-steps li h2{font-size:clamp(30px,3.6vw,52px);font-weight:800;line-height:1.05}
 .fly-steps li p{font-size:17px;line-height:1.6;color:rgba(248,235,220,.8)}
 .phone-stage{flex:0 1 380px;display:flex;flex-direction:column;align-items:center;perspective:1400px}
-.phone{position:relative;width:min(340px,72vw);aspect-ratio:9/16;max-height:74vh;border-radius:38px;overflow:hidden;border:9px solid #04182F;background:#04182F;box-shadow:0 60px 120px rgba(0,0,0,.55),0 0 0 1px rgba(248,235,220,.18);transform-style:preserve-3d;will-change:transform}
-.phone video{width:100%;height:100%;object-fit:cover}
+.phone{position:relative;width:min(340px,72vw);aspect-ratio:9/16;max-height:74vh;max-height:70svh;border-radius:38px;overflow:hidden;border:9px solid #04182F;background:#04182F;box-shadow:0 60px 120px rgba(0,0,0,.55),0 0 0 1px rgba(248,235,220,.18);transform-style:preserve-3d;will-change:transform}
+.phone canvas{width:100%;height:100%;display:block;object-fit:cover}
 .phone-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 48%,transparent 60%);background-size:250% 100%;background-position:var(--shine,100%) 0}
 .phone-shadow{width:70%;height:30px;margin-top:22px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.5),transparent 70%);filter:blur(6px)}
 .badge{position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--cream);background:rgba(1,34,67,.7);padding:5px 10px;border-radius:999px;backdrop-filter:blur(6px)}
@@ -174,7 +174,8 @@ img,video{display:block;max-width:100%}
   .fly-inner{padding-top:90px;gap:20px}
   .phone{width:min(240px,60vw)}
   .fly-steps li p{display:none}
-  .hero-copy{right:20px}
+  .hero-copy{right:20px;bottom:48px}
+  .scroll-hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
