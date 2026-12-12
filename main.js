@@ -185,3 +185,11 @@ form.addEventListener('submit', (e) => {
     .then((r) => { btn.textContent = r.ok ? 'Merci ! Je reviens vers vous sous 24 h' : 'Oups, réessayez ou écrivez à contact@oceanest.fr'; if (r.ok) form.reset(); })
     .catch(() => { btn.textContent = 'Oups, réessayez ou écrivez à contact@oceanest.fr'; });
 });
+
+/* ---------- Tarifs : mensuel / annuel ---------- */
+$$('[data-billing]').forEach((b) => b.addEventListener('click', () => {
+  const annual = b.dataset.billing === 'a';
+  $$('[data-billing]').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
+  $$('[data-price-m],[data-note-m]').forEach((el) => { el.hidden = annual; });
+  $$('[data-price-a],[data-note-a]').forEach((el) => { el.hidden = !annual; });
+}));

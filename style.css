@@ -219,14 +219,33 @@ img,video{display:block;max-width:100%}
 .plan ul{list-style:none;margin:8px 0 0;padding:18px 0 0;border-top:1px solid var(--cream-2);display:flex;flex-direction:column;gap:11px}
 .plan li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--text)}
 .plan li svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px;fill:none;stroke:#2A8C9E;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.plan-featured{background:var(--navy);border-color:transparent}
-.plan-featured h3,.plan-featured .amount,.plan-featured li{color:var(--cream)}
-.plan-featured .plan-who{color:rgba(248,235,220,.75)}
-.plan-featured ul{border-top-color:rgba(248,235,220,.18)}
-.plan-featured li svg{stroke:var(--sun)}
-.plan-featured::before{content:"";position:absolute;inset:-2px;border-radius:26px;padding:2px;background:conic-gradient(from var(--a,0deg),var(--sun),var(--sea),var(--cream),var(--sun));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}
+.plan-dark{background:var(--navy);border-color:transparent}
+.plan-dark h3,.plan-dark .amount,.plan-dark li{color:var(--cream)}
+.plan-dark .plan-who{color:rgba(248,235,220,.75)}
+.plan-dark ul{border-top-color:rgba(248,235,220,.18)}
+.plan-dark li svg{stroke:var(--sun)}
+.plan-dark::before{content:"";position:absolute;inset:-2px;border-radius:26px;padding:2px;background:conic-gradient(from var(--a,0deg),var(--sun),var(--sea),var(--cream),var(--sun));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}
 .plan .tag{position:absolute;top:-13px;left:32px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:var(--ink);background:var(--sun);padding:6px 12px;border-radius:999px}
 .plans-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;padding-top:36px;border-top:1px solid var(--cream-2)}
 .plans-foot h4{font-family:Montserrat,sans-serif;font-size:16px;color:var(--navy);margin:0 0 8px}
 .plans-foot p{font-size:15px;line-height:1.6;color:var(--muted)}
 .plans-foot strong{color:var(--navy)}
+
+/* ---------- Gammes + facturation ---------- */
+.gamme{align-self:flex-start;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:5px 10px;border-radius:6px}
+.gamme-essentielle{background:#E3F1F3;color:#16586A}
+.gamme-prestige{background:linear-gradient(135deg,#F7D9A8,#E9B36C);color:#3B2205}
+.plan-dark .gamme-essentielle{background:rgba(92,195,209,.18);color:#BFE9EF}
+.plan-prestige{border:1.5px solid #E9C48E;background:linear-gradient(180deg,#FFFDF9,#FBF1E2)}
+.plan-prestige li svg{stroke:#B87726}
+.plan-prestige .btn-line{border-color:#8F4E12;color:#8F4E12}
+.plan-prestige .btn-line:hover{background:#8F4E12;color:#fff}
+.plan-note{font-size:13px;color:var(--muted);min-height:20px;margin-top:-4px}
+.plan-dark .plan-note{color:rgba(248,235,220,.7)}
+.plans-label-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 18px}
+.plans-label-row .plans-label{margin:0}
+.billing{display:inline-flex;background:#fff;border:1px solid var(--cream-2);border-radius:999px;padding:4px;gap:4px}
+.billing button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:inherit;font-weight:600;font-size:14px;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.billing button small{font-weight:500;font-size:12px;color:var(--muted)}
+.billing button.is-on{background:var(--navy);color:var(--cream)}
+.billing button.is-on small{color:var(--sun)}
