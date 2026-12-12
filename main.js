@@ -62,14 +62,11 @@ $$('.split').forEach((el) => {
   ).join(' ');
 });
 
-/* ---------- Scène 3D ---------- */
+/* ---------- Héros : la photo aérienne ---------- */
 const hero = $('#top');
-let scene = null;
-if (!reduce) {
-  import('./scene.js')
-    .then((m) => { scene = m.createScene($('#scene')); step(); })
-    .catch(() => { $('#scene').style.background = 'linear-gradient(#012243,#0a2c52 60%,#f4a65c)'; step(); });
-} else { step(); }
+const heroImg = $('#hero-media img'), heroShade = $('#hero-shade');
+heroImg.complete ? step() : heroImg.addEventListener('load', step, { once: true });
+let heroP = 0;
 
 /* ---------- Navigation ---------- */
 const nav = $('#nav');
@@ -134,7 +131,6 @@ $$('.demo video').forEach((v) => vio.observe(v));
 const heroCopy = $('#hero-copy'), heroOutro = $('#hero-outro'), hint = $('#scroll-hint');
 
 const steps = $$('#fly-steps li');
-const coastImg = $('#coast-img'), coast = $('.coast');
 let flyP = 0, lastStep = 0;
 
 function update() {
@@ -142,8 +138,12 @@ function update() {
 
   // Acte 1 : héros 3D
   const hp = stickyProgress(hero);
-  const heroVisible = hero.getBoundingClientRect().bottom > 0;
-  if (scene) { scene.setProgress(hp); scene.setRunning(heroVisible); }
+  // la caméra « plonge » vers la maison : zoom progressif centré sur elle, puis l'image s'assombrit
+  heroP += (hp - heroP) * 0.1;
+  if (heroImg.complete && heroP > 0.001) heroImg.style.animation = 'none';
+  heroImg.style.transform = `scale(${1 + heroP * 1.1}) translateY(${heroP * 2}%)`;
+  heroImg.style.filter = `brightness(${1 - clamp((heroP - 0.55) / 0.4) * 0.7})`;
+  heroShade.style.opacity = 1 - heroP * 0.6;
   heroCopy.style.opacity = 1 - clamp(hp * 3);
   heroCopy.style.transform = `translateY(${-hp * 160}px)`;
   hint.style.opacity = 1 - clamp(hp * 6);
@@ -162,12 +162,6 @@ function update() {
   const s = Math.min(steps.length - 1, Math.floor(flyP * steps.length));
   if (s !== lastStep) { steps[lastStep].classList.remove('is-on'); steps[s].classList.add('is-on'); lastStep = s; }
 
-  // Parallaxe de la côte
-  const cr = coast.getBoundingClientRect();
-  if (cr.bottom > 0 && cr.top < innerHeight) {
-    const k = (cr.top + cr.height / 2 - innerHeight / 2) / innerHeight;
-    coastImg.style.transform = `translateY(${k * -18}%) scale(1.08)`;
-  }
 
   requestAnimationFrame(update);
 }
