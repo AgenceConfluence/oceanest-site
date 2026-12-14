@@ -43,31 +43,30 @@
 
 <main>
 
-<!-- ACTE 1 : vue aérienne de la côte, la caméra plonge vers la maison au défilement -->
+<!-- ACTE 1 : le mot OCEANEST découpé dans la vue aérienne ; au défilement, on plonge à travers le « O » -->
 <section class="hero" id="top">
   <div class="hero-sticky">
-    <div class="hero-media" id="hero-media">
-      <div class="hero-frame" id="hero-frame">
-        <img src="assets/banner.jpg" alt="" fetchpriority="high">
-        <a href="#vol" class="pin" id="pin" aria-label="Voir la visite façon drone">
-          <span class="pin-dot" aria-hidden="true"></span>
-          <span class="pin-card"><strong>Votre bien</strong>Survolé, visité, livré en 72 h<em>Voir la visite →</em></span>
-        </a>
-      </div>
-    </div>
-    <svg class="flight" id="flight" aria-hidden="true"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#F8EBDC" stop-opacity="0"/><stop offset=".35" stop-color="#F8EBDC" stop-opacity=".55"/><stop offset="1" stop-color="#F4A65C" stop-opacity=".9"/></linearGradient></defs><path id="flight-path" fill="none" stroke="url(#fg)" stroke-width="1.5" stroke-linecap="round"/><circle id="flight-dot" r="4"/></svg>
-    <div class="hero-shade" id="hero-shade" aria-hidden="true"></div>
+    <div class="hero-media" aria-hidden="true"><img id="hero-img" src="assets/banner.jpg" alt="" fetchpriority="high"></div>
+    <svg class="hero-mask" id="hero-mask" aria-hidden="true">
+      <defs>
+        <mask id="word-mask" maskUnits="userSpaceOnUse">
+          <rect id="mask-bg" x="0" y="0" width="100%" height="100%" fill="#fff"/>
+          <g id="mask-g"><text id="mask-word" text-anchor="middle" fill="#000">OCEANEST</text></g>
+        </mask>
+      </defs>
+      <rect id="mask-fill" x="0" y="0" width="100%" height="100%" mask="url(#word-mask)"/>
+    </svg>
+    <p class="kicker hero-kicker" id="hero-kicker">Pornic · Côte de Jade · Façade atlantique</p>
     <div class="hero-copy" id="hero-copy">
-      <p class="kicker">Pornic · Côte de Jade · Façade atlantique</p>
       <h1 class="split" aria-label="Vos annonces prennent leur envol.">Vos annonces prennent leur envol.</h1>
-      <p class="lead">Je transforme les photos de vos annonces en <strong>visites virtuelles façon drone</strong>, créées par intelligence artificielle. Sans tournage, sans drone, sans déplacement.</p>
+      <p class="lead">Des visites virtuelles façon drone, créées par IA à partir des photos de vos annonces. Sans tournage, sans drone, sans déplacement.</p>
       <div class="cta-row">
         <a href="#contact" class="btn magnetic">Recevoir une démo sur mon bien</a>
         <a href="#demos" class="btn btn-ghost magnetic">Voir les démos</a>
       </div>
     </div>
     <div class="hero-outro" id="hero-outro"><p>Et maintenant,<br>la visite.</p></div>
-    <div class="scroll-hint" id="scroll-hint"><span></span>Faites défiler, la caméra s'envole</div>
+    <div class="scroll-hint" id="scroll-hint"><span></span>Faites défiler</div>
   </div>
 </section>
 

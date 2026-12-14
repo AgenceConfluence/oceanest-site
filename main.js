@@ -60,63 +60,34 @@ $$('.split').forEach((el) => {
   el.innerHTML = el.textContent.split(' ').map((word) => `<span class="ch" aria-hidden="true" style="--i:${i++}">${word}</span>`).join(' ');
 });
 
-/* ---------- Héros : la photo aérienne ---------- */
+/* ---------- Héros : le mot OCEANEST découpé dans la photo aérienne ---------- */
 const hero = $('#top');
-const heroImg = $('#hero-frame img'), heroShade = $('#hero-shade');
-const media = $('#hero-media'), frame = $('#hero-frame'), pin = $('#pin');
-const flight = $('#flight'), fPath = $('#flight-path'), fDot = $('#flight-dot');
-const IMG_W = 1700, IMG_H = 1270, HOUSE = [0.82, 0.343];
-let fit = { s: 1, x: 0, y: 0, w: 0, h: 0 };
+const heroImg = $('#hero-img');
+heroImg.complete ? step() : heroImg.addEventListener('load', step, { once: true });
+const maskSvg = $('#hero-mask'), maskG = $('#mask-g'), word = $('#mask-word'), maskFill = $('#mask-fill');
+const kicker = $('#hero-kicker');
+kicker.addEventListener('animationend', () => { kicker.style.animation = 'none'; kicker.style.opacity = 1; }, { once: true });
+let oc = { x: 0, y: 0 }, heroP = 0, mx = 0, my = 0, smx = 0, smy = 0;
 
-// Reproduit « object-fit: cover » sur un cadre, pour que le repère reste collé à la maison
+// Place le mot au centre, sur ~88 % de la largeur, et repère le centre du « O » (le trou par lequel on plonge)
 function layoutHero() {
-  const W = media.clientWidth, H = media.clientHeight;
-  const s = Math.max(W / IMG_W, H / IMG_H);
-  const w = IMG_W * s, h = IMG_H * s;
-  const px = W < 760 ? 0.8 : 0.72;
-  fit = { w, h, x: (W - w) * px, y: (H - h) * 0.4 };
-  frame.style.width = w + 'px';
-  frame.style.height = h + 'px';
-  frame.style.transformOrigin = `${HOUSE[0] * 100}% ${HOUSE[1] * 100}%`;
-  frame.style.transform = `translate(${fit.x}px,${fit.y}px)`;
-  pin.classList.toggle('flip', fit.x + fit.w * HOUSE[0] > W - 250);
-  drawFlight();
-}
-
-// Trajectoire de vol : part du bas de l'écran et file vers la maison
-function drawFlight() {
-  const W = media.clientWidth, H = media.clientHeight;
-  const hx = fit.x + fit.w * HOUSE[0], hy = fit.y + fit.h * HOUSE[1];
-  const sx = W * 0.6, sy = H * 1.02;
-  fPath.setAttribute('d', `M${sx},${sy} C${sx + W * 0.05},${H * 0.62} ${hx - W * 0.2},${hy + H * 0.28} ${hx - 14},${hy + 6}`);
-  flight.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  flight.style.setProperty('--len', Math.ceil(fPath.getTotalLength()));
+  const W = maskSvg.clientWidth, H = maskSvg.clientHeight;
+  maskSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  word.setAttribute('font-size', 100);
+  const fs = 100 * (W * 0.88) / word.getComputedTextLength();
+  const base = H * (W < 700 ? 0.5 : 0.53);
+  word.setAttribute('font-size', fs);
+  word.setAttribute('x', W / 2);
+  word.setAttribute('y', base);
+  const o = word.getExtentOfChar(0);
+  oc = { x: o.x + o.width / 2, y: base - fs * 0.36 };
+  kicker.style.top = (base - fs * 0.78 - 34) + 'px';
+  $('#hero-copy').style.top = (base + fs * 0.16 + 28) + 'px';
 }
 layoutHero();
+document.fonts.ready.then(layoutHero);
 addEventListener('resize', layoutHero);
-setTimeout(() => flight.classList.add('drawn'), 300);
-
-// Un point lumineux suit la trajectoire, comme le drone, en boucle
-if (!reduce) {
-  let t0 = performance.now() + 2800;
-  (function fly(now) {
-    const cycle = 5200, k = (now - t0) % cycle / 3600;
-    if (now > t0 && k <= 1) {
-      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      const p = fPath.getPointAtLength(e * fPath.getTotalLength());
-      fDot.setAttribute('cx', p.x); fDot.setAttribute('cy', p.y);
-      fDot.style.opacity = Math.min(1, k * 6, (1 - k) * 6);
-      if (k > 0.96) { pin.classList.add('peek'); clearTimeout(fly.t); fly.t = setTimeout(() => pin.classList.remove('peek'), 1600); }
-    } else fDot.style.opacity = 0;
-    requestAnimationFrame(fly);
-  })(performance.now());
-}
-
-// Parallaxe douce à la souris
-let mx = 0, my = 0, smx = 0, smy = 0;
 if (finePointer && !reduce) addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
-heroImg.complete ? step() : heroImg.addEventListener('load', step, { once: true });
-let heroP = 0;
 
 /* ---------- Navigation ---------- */
 const nav = $('#nav');
@@ -188,17 +159,20 @@ function update() {
 
   // Acte 1 : héros 3D
   const hp = stickyProgress(hero);
-  // la caméra « plonge » vers la maison : zoom progressif centré sur elle, puis l'image s'assombrit
+  // 1) on plonge à travers le « O » : le mot grossit jusqu'à révéler toute la photo
   heroP += (hp - heroP) * 0.1;
-  smx += (mx - smx) * 0.06; smy += (my - smy) * 0.06;
-  frame.style.transform = `translate(${fit.x - smx * 18}px,${fit.y - smy * 12}px) scale(${1.03 + heroP * 1.1})`;
-  flight.style.transform = `translate(${-smx * 18}px,${-smy * 12}px)`;
-  flight.style.opacity = 1 - clamp(heroP * 5);
-  pin.style.opacity = 1 - clamp((heroP - 0.15) * 5);
-  heroImg.style.filter = `brightness(${1 - clamp((heroP - 0.55) / 0.4) * 0.7})`;
-  heroShade.style.opacity = 1 - heroP * 0.6;
-  heroCopy.style.opacity = 1 - clamp(hp * 3);
-  heroCopy.style.transform = `translateY(${-hp * 160}px)`;
+  const z = clamp(heroP / 0.5), ez = z * z * z;
+  const sc = Math.pow(140, ez);
+  maskG.setAttribute('transform', `translate(${oc.x} ${oc.y}) scale(${sc}) translate(${-oc.x} ${-oc.y})`);
+  maskFill.style.opacity = 1 - clamp((z - 0.85) / 0.15);
+  // 2) la photo dérive doucement, suit la souris, puis zoome vers la maison et s'assombrit
+  smx += (mx - smx) * 0.05; smy += (my - smy) * 0.05;
+  const t = performance.now() / 1000;
+  heroImg.style.transform = `translate(${-smx * 20 + Math.sin(t / 7) * 8}px,${-smy * 14 + Math.cos(t / 9) * 6}px) scale(${1.12 - ez * 0.1 + clamp((heroP - 0.5) / 0.5) * 0.6})`;
+  heroImg.style.filter = `brightness(${1 - clamp((heroP - 0.62) / 0.35) * 0.7})`;
+  if (kicker.style.animation === 'none') kicker.style.opacity = 1 - clamp(hp * 8);
+  heroCopy.style.opacity = 1 - clamp(hp * 7);
+  heroCopy.style.transform = `translate(-50%,${-hp * 120}px)`;
   hint.style.opacity = 1 - clamp(hp * 6);
   const o = clamp((hp - 0.72) / 0.18) * (1 - clamp((hp - 0.94) / 0.06));
   heroOutro.style.opacity = o;
