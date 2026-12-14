@@ -46,7 +46,16 @@
 <!-- ACTE 1 : vue aérienne de la côte, la caméra plonge vers la maison au défilement -->
 <section class="hero" id="top">
   <div class="hero-sticky">
-    <div class="hero-media" id="hero-media" aria-hidden="true"><img src="assets/banner.jpg" alt="" fetchpriority="high"></div>
+    <div class="hero-media" id="hero-media">
+      <div class="hero-frame" id="hero-frame">
+        <img src="assets/banner.jpg" alt="" fetchpriority="high">
+        <a href="#vol" class="pin" id="pin" aria-label="Voir la visite façon drone">
+          <span class="pin-dot" aria-hidden="true"></span>
+          <span class="pin-card"><strong>Votre bien</strong>Survolé, visité, livré en 72 h<em>Voir la visite →</em></span>
+        </a>
+      </div>
+    </div>
+    <svg class="flight" id="flight" aria-hidden="true"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#F8EBDC" stop-opacity="0"/><stop offset=".35" stop-color="#F8EBDC" stop-opacity=".55"/><stop offset="1" stop-color="#F4A65C" stop-opacity=".9"/></linearGradient></defs><path id="flight-path" fill="none" stroke="url(#fg)" stroke-width="1.5" stroke-linecap="round"/><circle id="flight-dot" r="4"/></svg>
     <div class="hero-shade" id="hero-shade" aria-hidden="true"></div>
     <div class="hero-copy" id="hero-copy">
       <p class="kicker">Pornic · Côte de Jade · Façade atlantique</p>

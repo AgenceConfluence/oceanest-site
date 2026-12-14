@@ -57,14 +57,64 @@ setTimeout(() => loader.classList.add('done'), 4000); // jamais bloquant
 /* ---------- Titre lettre par lettre ---------- */
 $$('.split').forEach((el) => {
   let i = 0;
-  el.innerHTML = el.textContent.split(' ').map((word) =>
-    '<span class="w" aria-hidden="true">' + [...word].map((c) => `<span class="ch" style="--i:${i++}">${c}</span>`).join('') + '</span>'
-  ).join(' ');
+  el.innerHTML = el.textContent.split(' ').map((word) => `<span class="ch" aria-hidden="true" style="--i:${i++}">${word}</span>`).join(' ');
 });
 
 /* ---------- Héros : la photo aérienne ---------- */
 const hero = $('#top');
-const heroImg = $('#hero-media img'), heroShade = $('#hero-shade');
+const heroImg = $('#hero-frame img'), heroShade = $('#hero-shade');
+const media = $('#hero-media'), frame = $('#hero-frame'), pin = $('#pin');
+const flight = $('#flight'), fPath = $('#flight-path'), fDot = $('#flight-dot');
+const IMG_W = 1700, IMG_H = 1270, HOUSE = [0.82, 0.343];
+let fit = { s: 1, x: 0, y: 0, w: 0, h: 0 };
+
+// Reproduit « object-fit: cover » sur un cadre, pour que le repère reste collé à la maison
+function layoutHero() {
+  const W = media.clientWidth, H = media.clientHeight;
+  const s = Math.max(W / IMG_W, H / IMG_H);
+  const w = IMG_W * s, h = IMG_H * s;
+  const px = W < 760 ? 0.8 : 0.72;
+  fit = { w, h, x: (W - w) * px, y: (H - h) * 0.4 };
+  frame.style.width = w + 'px';
+  frame.style.height = h + 'px';
+  frame.style.transformOrigin = `${HOUSE[0] * 100}% ${HOUSE[1] * 100}%`;
+  frame.style.transform = `translate(${fit.x}px,${fit.y}px)`;
+  pin.classList.toggle('flip', fit.x + fit.w * HOUSE[0] > W - 250);
+  drawFlight();
+}
+
+// Trajectoire de vol : part du bas de l'écran et file vers la maison
+function drawFlight() {
+  const W = media.clientWidth, H = media.clientHeight;
+  const hx = fit.x + fit.w * HOUSE[0], hy = fit.y + fit.h * HOUSE[1];
+  const sx = W * 0.6, sy = H * 1.02;
+  fPath.setAttribute('d', `M${sx},${sy} C${sx + W * 0.05},${H * 0.62} ${hx - W * 0.2},${hy + H * 0.28} ${hx - 14},${hy + 6}`);
+  flight.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  flight.style.setProperty('--len', Math.ceil(fPath.getTotalLength()));
+}
+layoutHero();
+addEventListener('resize', layoutHero);
+setTimeout(() => flight.classList.add('drawn'), 300);
+
+// Un point lumineux suit la trajectoire, comme le drone, en boucle
+if (!reduce) {
+  let t0 = performance.now() + 2800;
+  (function fly(now) {
+    const cycle = 5200, k = (now - t0) % cycle / 3600;
+    if (now > t0 && k <= 1) {
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const p = fPath.getPointAtLength(e * fPath.getTotalLength());
+      fDot.setAttribute('cx', p.x); fDot.setAttribute('cy', p.y);
+      fDot.style.opacity = Math.min(1, k * 6, (1 - k) * 6);
+      if (k > 0.96) { pin.classList.add('peek'); clearTimeout(fly.t); fly.t = setTimeout(() => pin.classList.remove('peek'), 1600); }
+    } else fDot.style.opacity = 0;
+    requestAnimationFrame(fly);
+  })(performance.now());
+}
+
+// Parallaxe douce à la souris
+let mx = 0, my = 0, smx = 0, smy = 0;
+if (finePointer && !reduce) addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
 heroImg.complete ? step() : heroImg.addEventListener('load', step, { once: true });
 let heroP = 0;
 
@@ -140,8 +190,11 @@ function update() {
   const hp = stickyProgress(hero);
   // la caméra « plonge » vers la maison : zoom progressif centré sur elle, puis l'image s'assombrit
   heroP += (hp - heroP) * 0.1;
-  if (heroImg.complete && heroP > 0.001) heroImg.style.animation = 'none';
-  heroImg.style.transform = `scale(${1 + heroP * 1.1}) translateY(${heroP * 2}%)`;
+  smx += (mx - smx) * 0.06; smy += (my - smy) * 0.06;
+  frame.style.transform = `translate(${fit.x - smx * 18}px,${fit.y - smy * 12}px) scale(${1.03 + heroP * 1.1})`;
+  flight.style.transform = `translate(${-smx * 18}px,${-smy * 12}px)`;
+  flight.style.opacity = 1 - clamp(heroP * 5);
+  pin.style.opacity = 1 - clamp((heroP - 0.15) * 5);
   heroImg.style.filter = `brightness(${1 - clamp((heroP - 0.55) / 0.4) * 0.7})`;
   heroShade.style.opacity = 1 - heroP * 0.6;
   heroCopy.style.opacity = 1 - clamp(hp * 3);
