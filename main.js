@@ -65,9 +65,6 @@ const hero = $('#top');
 const heroImg = $('#hero-img');
 heroImg.complete ? step() : heroImg.addEventListener('load', step, { once: true });
 const maskSvg = $('#hero-mask'), maskG = $('#mask-g'), word = $('#mask-word'), maskFill = $('#mask-fill');
-const kicker = $('#hero-kicker');
-let kickerReady = false;
-kicker.addEventListener('animationend', () => { kicker.style.animation = 'none'; kicker.style.opacity = 1; kickerReady = true; }, { once: true });
 let oc = { x: 0, y: 0 }, heroP = 0, mx = 0, my = 0, smx = 0, smy = 0;
 
 // Place le mot au centre, sur ~88 % de la largeur, et repère le centre du « O » (le trou par lequel on plonge)
@@ -76,13 +73,12 @@ function layoutHero() {
   maskSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   word.setAttribute('font-size', 100);
   const fs = 100 * (W * 0.88) / word.getComputedTextLength();
-  const base = H * (W < 700 ? 0.5 : 0.53);
+  const base = H * (W < 700 ? 0.46 : 0.48);
   word.setAttribute('font-size', fs);
   word.setAttribute('x', W / 2);
   word.setAttribute('y', base);
   const o = word.getExtentOfChar(0);
   oc = { x: o.x + o.width / 2, y: base - fs * 0.36 };
-  kicker.style.top = (base - fs * 0.78 - 34) + 'px';
   $('#hero-copy').style.top = (base + fs * 0.16 + 28) + 'px';
 }
 layoutHero();
@@ -157,6 +153,7 @@ let flyP = 0, lastStep = 0;
 
 function update() {
   nav.classList.toggle('scrolled', scrollY > 40);
+  nav.classList.toggle('on-light', scrollY <= 40);
 
   // Acte 1 : héros 3D
   const hp = stickyProgress(hero);
@@ -171,7 +168,6 @@ function update() {
   const t = performance.now() / 1000;
   heroImg.style.transform = `translate(${-smx * 20 + Math.sin(t / 7) * 8}px,${-smy * 14 + Math.cos(t / 9) * 6}px) scale(${1.12 - ez * 0.1 + clamp((heroP - 0.5) / 0.5) * 0.6})`;
   heroImg.style.filter = `brightness(${1 - clamp((heroP - 0.62) / 0.35) * 0.7})`;
-  if (kickerReady) kicker.style.opacity = 1 - clamp(hp * 8);
   heroCopy.style.opacity = 1 - clamp(hp * 7);
   heroCopy.style.transform = `translate(-50%,${-hp * 120}px)`;
   hint.style.opacity = 1 - clamp(hp * 6);
