@@ -64,6 +64,7 @@ $$('.split').forEach((el) => {
 const hero = $('#top');
 const heroImg = $('#hero-img');
 heroImg.complete ? step() : heroImg.addEventListener('load', step, { once: true });
+const heroWhite = $('#hero-white');
 const maskSvg = $('#hero-mask'), maskG = $('#mask-g'), word = $('#mask-word'), maskFill = $('#mask-fill');
 let oc = { x: 0, y: 0 }, heroP = 0, mx = 0, my = 0, smx = 0, smy = 0;
 
@@ -153,7 +154,6 @@ let flyP = 0, lastStep = 0;
 
 function update() {
   nav.classList.toggle('scrolled', scrollY > 40);
-  nav.classList.toggle('on-light', scrollY <= 40);
 
   // Acte 1 : héros 3D
   const hp = stickyProgress(hero);
@@ -163,6 +163,8 @@ function update() {
   const sc = Math.pow(140, ez);
   maskG.setAttribute('transform', `translate(${oc.x} ${oc.y}) scale(${sc}) translate(${-oc.x} ${-oc.y})`);
   maskFill.style.opacity = 1 - clamp((z - 0.85) / 0.15);
+  // les lettres sont blanches au repos ; la photo se dévoile dès qu'on commence à défiler
+  heroWhite.style.opacity = 1 - clamp((heroP - 0.01) / 0.12);
   // 2) la photo dérive doucement, suit la souris, puis zoome vers la maison et s'assombrit
   smx += (mx - smx) * 0.05; smy += (my - smy) * 0.05;
   const t = performance.now() / 1000;
